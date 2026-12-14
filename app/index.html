@@ -4,11 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Geladeira Inteligente — o que vence primeiro, você usa primeiro</title>
-<meta name="description" content="Cadastre o que tem na geladeira, despensa e freezer, veja o que vence primeiro e monte a lista de compras sem comprar o que já tem.">
+<meta name="description" content="Inventário da geladeira, despensa e freezer com alerta de validade, cardápio semanal com o que você tem, receitas pelo ingrediente, lista de compras por corredor e economia estimada.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
 <header class="topo">
   <div class="container topo-inner">
     <div>
@@ -19,159 +18,191 @@
     <button type="button" id="btn-reiniciar" class="btn btn-ghost">Reiniciar</button>
   </div>
   <div class="container">
-    <p id="aviso-exemplos" class="aviso-exemplos" hidden>
-      Você está vendo <strong>exemplos fictícios</strong> para conhecer o app.
-      Apague os itens de exemplo e cadastre os seus — tudo fica salvo neste aparelho.
-    </p>
+    <p id="aviso-exemplos" class="aviso" hidden>Você está vendo <strong>exemplos fictícios</strong> para conhecer o app. Apague e cadastre os seus — tudo fica salvo neste aparelho.</p>
+    <nav class="abas" role="tablist" aria-label="Seções do app">
+      <button type="button" class="aba ativa" data-aba="hoje">Hoje</button>
+      <button type="button" class="aba" data-aba="estoque">Estoque</button>
+      <button type="button" class="aba" data-aba="cardapio">Cardápio</button>
+      <button type="button" class="aba" data-aba="receitas">Receitas</button>
+      <button type="button" class="aba" data-aba="compras">Compras</button>
+      <button type="button" class="aba" data-aba="guia">Guia</button>
+    </nav>
   </div>
 </header>
 
 <main class="container">
 
-  <!-- Resumo -->
-  <section class="resumo" aria-label="Resumo do estoque">
-    <div class="resumo-card">
-      <span class="resumo-num" id="resumo-total">0</span>
-      <span class="resumo-rotulo">itens no estoque</span>
-    </div>
-    <div class="resumo-card alerta">
-      <span class="resumo-num" id="resumo-vencidos">0</span>
-      <span class="resumo-rotulo">vencidos</span>
-    </div>
-    <div class="resumo-card atencao">
-      <span class="resumo-num" id="resumo-vencendo">0</span>
-      <span class="resumo-rotulo">vencem em até 3 dias</span>
-    </div>
+  <!-- ============ HOJE ============ -->
+  <section class="painel" data-painel="hoje">
+    <section class="resumo" aria-label="Resumo">
+      <div class="resumo-card"><span class="resumo-num" id="resumo-total">0</span><span class="resumo-rotulo">itens no estoque</span></div>
+      <div class="resumo-card alerta"><span class="resumo-num" id="resumo-vencidos">0</span><span class="resumo-rotulo">vencidos</span></div>
+      <div class="resumo-card atencao"><span class="resumo-num" id="resumo-vencendo">0</span><span class="resumo-rotulo">vencem em até 3 dias</span></div>
+      <div class="resumo-card"><span class="resumo-num" id="resumo-valor">R$ 0</span><span class="resumo-rotulo">valor parado no estoque</span></div>
+    </section>
+
+    <section class="bloco destaque">
+      <div class="bloco-cabecalho"><h2>Usar hoje</h2><p>Na ordem certa: o que vence primeiro aparece primeiro. Vencido é para decidir o descarte — não consuma alimento vencido.</p></div>
+      <ul id="lista-usar-hoje" class="lista"></ul>
+      <p id="usar-hoje-vazio" class="vazio" hidden>Nada vencendo por agora. Cadastre itens na aba Estoque.</p>
+    </section>
+
+    <section class="bloco">
+      <div class="bloco-cabecalho"><h2>Plano de hoje</h2><p>A partir do que precisa sair da geladeira, para <strong id="plano-pessoas">3 pessoas</strong>.</p></div>
+      <div id="plano-hoje"></div>
+    </section>
+
+    <section class="bloco">
+      <div class="bloco-cabecalho"><h2>Sua casa</h2><p>As porções das receitas e o custo por refeição usam este número.</p></div>
+      <form id="form-pessoas" class="linha-form">
+        <label>Quantas pessoas comem em casa?
+          <input type="number" id="campo-pessoas" min="1" max="20" step="1">
+        </label>
+        <button type="submit" class="btn btn-primario">Salvar</button>
+      </form>
+    </section>
+
+    <section class="bloco">
+      <div class="bloco-cabecalho"><h2>Economia estimada</h2><p>Quando você usa um item que estava para vencer, o app registra o valor salvo. Quando descarta, registra a perda. É estimativa a partir dos preços que você cadastra — não é promessa de economia.</p></div>
+      <div id="economia-resumo"></div>
+      <ul id="historico-lista" class="lista"></ul>
+    </section>
   </section>
 
-  <!-- Usar hoje -->
-  <section class="bloco bloco-destaque" aria-labelledby="titulo-usar-hoje">
-    <div class="bloco-cabecalho">
-      <h2 id="titulo-usar-hoje">Usar hoje</h2>
-      <p>Os itens mais próximos do vencimento, na ordem certa de uso.</p>
-    </div>
-    <ul id="lista-usar-hoje" class="lista"></ul>
-    <p id="usar-hoje-vazio" class="vazio" hidden>Nada vencendo por agora. Cadastre um item abaixo para começar.</p>
+  <!-- ============ ESTOQUE ============ -->
+  <section class="painel" data-painel="estoque" hidden>
+    <section class="bloco">
+      <div class="bloco-cabecalho"><h2>Cadastrar item</h2><p>Inventário da geladeira, despensa e freezer. Comece pelos perecíveis; validade e preço são os campos que fazem o resto funcionar.</p></div>
+      <form id="form-item" autocomplete="off">
+        <label>Nome do item *<input type="text" id="campo-nome" placeholder="Ex.: Leite integral" required maxlength="80"></label>
+        <div class="grade-2">
+          <label>Categoria<select id="campo-categoria"></select></label>
+          <label>Local<select id="campo-local"><option value="geladeira">Geladeira</option><option value="despensa">Despensa</option><option value="freezer">Freezer</option></select></label>
+        </div>
+        <div class="grade-3">
+          <label>Quantidade<input type="number" id="campo-qtd" min="0" step="any" placeholder="Ex.: 2"></label>
+          <label>Unidade<select id="campo-unidade"></select></label>
+          <label>Preço pago (R$)<input type="number" id="campo-preco" min="0" step="0.01" placeholder="Ex.: 8,50"></label>
+        </div>
+        <label>Validade *<input type="date" id="campo-validade" required></label>
+        <button type="submit" class="btn btn-primario btn-bloco">Adicionar ao estoque</button>
+        <p id="form-feedback" class="feedback" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section class="bloco">
+      <div class="bloco-cabecalho"><h2>Meu estoque</h2><p>Ordenado pela validade. <strong>Usei</strong> registra economia quando o item estava para vencer; <strong>Congelar</strong> move para o freezer com nova data de referência.</p></div>
+      <div class="filtros" role="tablist" aria-label="Filtrar por local">
+        <button type="button" class="filtro ativo" data-filtro="todos">Todos</button>
+        <button type="button" class="filtro" data-filtro="geladeira">Geladeira</button>
+        <button type="button" class="filtro" data-filtro="despensa">Despensa</button>
+        <button type="button" class="filtro" data-filtro="freezer">Freezer</button>
+      </div>
+      <label class="busca"><span class="sr-only">Buscar item</span><input type="search" id="campo-busca" placeholder="Buscar no estoque..."></label>
+      <ul id="lista-estoque" class="lista"></ul>
+      <p id="estoque-vazio" class="vazio" hidden>Nenhum item aqui. Cadastre o primeiro acima.</p>
+    </section>
   </section>
 
-  <!-- Cadastrar item -->
-  <section class="bloco" aria-labelledby="titulo-cadastrar">
-    <div class="bloco-cabecalho">
-      <h2 id="titulo-cadastrar">Cadastrar item</h2>
-      <p>Leva menos de 20 segundos por item. A validade é o campo mais importante.</p>
-    </div>
-    <form id="form-item" autocomplete="off">
-      <label>
-        Nome do item *
-        <input type="text" id="campo-nome" placeholder="Ex.: Leite integral" required maxlength="80">
-      </label>
-      <div class="grade-2">
-        <label>
-          Categoria
-          <select id="campo-categoria"></select>
-        </label>
-        <label>
-          Local
-          <select id="campo-local">
-            <option value="geladeira">Geladeira</option>
-            <option value="despensa">Despensa</option>
-            <option value="freezer">Freezer</option>
-          </select>
-        </label>
+  <!-- ============ CARDÁPIO ============ -->
+  <section class="painel" data-painel="cardapio" hidden>
+    <section class="bloco destaque">
+      <div class="bloco-cabecalho"><h2>Cardápio da semana com o que você tem</h2><p>Gerado a partir do seu estoque, priorizando receitas que usam o que vence primeiro. Troque qualquer dia e mande o que falta para a lista de compras.</p></div>
+      <div class="acoes-linha">
+        <button type="button" id="btn-gerar-cardapio" class="btn btn-primario">Gerar cardápio da semana</button>
+        <button type="button" id="btn-faltas-cardapio" class="btn btn-secundario">Enviar o que falta para Compras</button>
       </div>
-      <div class="grade-2">
-        <label>
-          Quantidade
-          <input type="text" id="campo-quantidade" placeholder="Ex.: 2 un., 500 g, 1 pacote" maxlength="40">
-        </label>
-        <label>
-          Validade *
-          <input type="date" id="campo-validade" required>
-        </label>
-      </div>
-      <button type="submit" class="btn btn-primario btn-bloco">Adicionar ao estoque</button>
-      <p id="form-feedback" class="feedback" role="status" aria-live="polite"></p>
-    </form>
+      <p id="cardapio-feedback" class="feedback" role="status" aria-live="polite"></p>
+      <div id="cardapio-lista"></div>
+    </section>
+
+    <section class="bloco">
+      <div class="bloco-cabecalho"><h2>Reaproveitar sobras</h2><p>Registre a sobra e receba ideias de transformação antes que ela vire descarte.</p></div>
+      <form id="form-sobra" class="linha-form">
+        <label>Sobra de hoje<input type="text" id="sobra-nome" placeholder="Ex.: arroz cozido, frango assado" maxlength="60"></label>
+        <button type="submit" class="btn btn-primario">Registrar sobra</button>
+      </form>
+      <div id="sobras-lista"></div>
+      <details class="detalhes"><summary>Tabela de reaproveitamento (todas as sobras)</summary><div id="sobras-tabela"></div></details>
+    </section>
   </section>
 
-  <!-- Estoque -->
-  <section class="bloco" aria-labelledby="titulo-estoque">
-    <div class="bloco-cabecalho">
-      <h2 id="titulo-estoque">Meu estoque</h2>
-      <p>Ordenado pela validade: o que vence antes aparece primeiro.</p>
-    </div>
-
-    <div class="filtros" role="tablist" aria-label="Filtrar por local">
-      <button type="button" class="filtro ativo" data-filtro="todos">Todos</button>
-      <button type="button" class="filtro" data-filtro="geladeira">Geladeira</button>
-      <button type="button" class="filtro" data-filtro="despensa">Despensa</button>
-      <button type="button" class="filtro" data-filtro="freezer">Freezer</button>
-    </div>
-
-    <label class="busca">
-      <span class="sr-only">Buscar item</span>
-      <input type="search" id="campo-busca" placeholder="Buscar no estoque...">
-    </label>
-
-    <div class="legenda" aria-hidden="true">
-      <span><i class="ponto ponto-vencido"></i> Vencido</span>
-      <span><i class="ponto ponto-atencao"></i> Vence em até 3 dias</span>
-      <span><i class="ponto ponto-ok"></i> Tranquilo</span>
-    </div>
-
-    <ul id="lista-estoque" class="lista"></ul>
-    <p id="estoque-vazio" class="vazio" hidden>Nenhum item aqui. Cadastre o primeiro no formulário acima.</p>
+  <!-- ============ RECEITAS ============ -->
+  <section class="painel" data-painel="receitas" hidden>
+    <section class="bloco">
+      <div class="bloco-cabecalho"><h2>Receitas pelo que você tem</h2><p>Ordenadas pelo aproveitamento do seu estoque e pelo que vence primeiro. Busque por ingrediente para ver só receitas com ele.</p></div>
+      <label class="busca"><span class="sr-only">Buscar por ingrediente</span><input type="search" id="receita-busca" placeholder="Ex.: frango, banana, ovo..."></label>
+      <div id="receitas-lista"></div>
+    </section>
   </section>
 
-  <!-- Lista de compras -->
-  <section class="bloco" aria-labelledby="titulo-compras">
-    <div class="bloco-cabecalho">
-      <h2 id="titulo-compras">Lista de compras</h2>
-      <p>Anote o que falta. Ao marcar como comprado, o item entra direto no estoque.</p>
-    </div>
-    <form id="form-compra" autocomplete="off">
-      <label>
-        O que comprar *
-        <input type="text" id="compra-nome" placeholder="Ex.: Ovos" required maxlength="80">
-      </label>
-      <div class="grade-2">
-        <label>
-          Quantidade
-          <input type="text" id="compra-quantidade" placeholder="Ex.: 1 dúzia" maxlength="40">
-        </label>
-        <label>
-          Vai para
-          <select id="compra-local">
-            <option value="geladeira">Geladeira</option>
-            <option value="despensa">Despensa</option>
-            <option value="freezer">Freezer</option>
-          </select>
-        </label>
-      </div>
-      <div class="grade-2">
-        <label>
-          Categoria
-          <select id="compra-categoria"></select>
-        </label>
-        <label>
-          Validade (ao comprar)
-          <input type="date" id="compra-validade">
-        </label>
-      </div>
-      <p class="dica">Se não souber a validade agora, deixe em branco: o app sugere 7 dias e você ajusta depois no estoque.</p>
-      <button type="submit" class="btn btn-primario btn-bloco">Adicionar à lista</button>
-    </form>
+  <!-- ============ COMPRAS ============ -->
+  <section class="painel" data-painel="compras" hidden>
+    <section class="bloco">
+      <div class="bloco-cabecalho"><h2>Lista de compras por corredor</h2><p>Só o que falta, na ordem em que você anda pelo mercado. Ao marcar comprado, o item entra no estoque.</p></div>
+      <form id="form-compra" autocomplete="off">
+        <label>O que comprar *<input type="text" id="compra-nome" placeholder="Ex.: Ovos" required maxlength="80"></label>
+        <div class="grade-3">
+          <label>Quantidade<input type="number" id="compra-qtd" min="0" step="any" placeholder="1"></label>
+          <label>Unidade<select id="compra-unidade"></select></label>
+          <label>Preço estimado (R$)<input type="number" id="compra-preco" min="0" step="0.01" placeholder="Ex.: 12,00"></label>
+        </div>
+        <div class="grade-2">
+          <label>Categoria (define o corredor)<select id="compra-categoria"></select></label>
+          <label>Vai para<select id="compra-local"><option value="geladeira">Geladeira</option><option value="despensa">Despensa</option><option value="freezer">Freezer</option></select></label>
+        </div>
+        <label>Validade ao comprar (se souber)<input type="date" id="compra-validade"></label>
+        <p class="dica">Sem validade, o app sugere 7 dias ao mover para o estoque — ajuste depois.</p>
+        <button type="submit" class="btn btn-primario btn-bloco">Adicionar à lista</button>
+      </form>
+      <div id="compras-resumo"></div>
+      <div id="lista-compras"></div>
+      <p id="compras-vazio" class="vazio" hidden>Lista vazia. Nada para comprar por enquanto.</p>
+    </section>
+  </section>
 
-    <ul id="lista-compras" class="lista lista-compras"></ul>
-    <p id="compras-vazio" class="vazio" hidden>Lista vazia. Nada para comprar por enquanto.</p>
+  <!-- ============ GUIA ============ -->
+  <section class="painel" data-painel="guia" hidden>
+    <section class="bloco destaque">
+      <div class="bloco-cabecalho"><h2>Guia rápido: o sistema em 5 passos</h2></div>
+      <ol class="passos">
+        <li><strong>Inventário uma vez.</strong> Geladeira primeiro (perecíveis), depois despensa e freezer. Item, quantidade, validade e preço.</li>
+        <li><strong>Olhe “Usar hoje” antes de cozinhar.</strong> O cardápio nasce do que vence primeiro, não do delivery.</li>
+        <li><strong>Monte o cardápio da semana</strong> com o que você tem e envie só as faltas para a lista.</li>
+        <li><strong>Compre por corredor</strong>, com total estimado. Comprou, um toque e volta para o estoque.</li>
+        <li><strong>Revisão de 15 minutos por semana:</strong> descarte o vencido, congele o que não vai usar, registre sobras e confira a economia.</li>
+      </ol>
+      <p class="dica">Regra FIFO: o que entrou primeiro sai primeiro. Na prateleira, o mais antigo sempre na frente.</p>
+    </section>
+
+    <section class="bloco">
+      <div class="bloco-cabecalho"><h2>Congelamento: tempos de referência</h2><p>Orientação geral de organização. Siga sempre o rótulo do fabricante e os órgãos de saúde; na dúvida sobre um alimento, descarte.</p></div>
+      <div id="congelamento-tabela"></div>
+    </section>
+
+    <section class="bloco">
+      <div class="bloco-cabecalho"><h2>Desafio de 7 dias</h2><p>Marque conforme fizer. Fica salvo neste aparelho.</p></div>
+      <ul id="desafio-lista" class="check-lista"></ul>
+    </section>
+
+    <section class="bloco">
+      <div class="bloco-cabecalho"><h2>Zonas da geladeira</h2></div>
+      <ul class="passos">
+        <li><strong>Prateleiras de cima:</strong> prontos para consumo, sobras etiquetadas com data.</li>
+        <li><strong>Prateleiras do meio:</strong> laticínios e ovos (não na porta, onde a temperatura oscila).</li>
+        <li><strong>Prateleira de baixo:</strong> carnes cruas em pote fechado, longe do que já está pronto.</li>
+        <li><strong>Gavetas:</strong> frutas e verduras separadas; folha lavada e seca dura mais.</li>
+        <li><strong>Porta:</strong> molhos, temperos e bebidas — o lugar menos frio.</li>
+      </ul>
+    </section>
   </section>
 
   <footer class="rodape">
     <p>Seus dados ficam salvos apenas neste aparelho (armazenamento local do navegador). Nada é enviado para servidor.</p>
+    <p>Produto de organização doméstica. Não é orientação médica ou de segurança alimentar e não garante economia em valor determinado.</p>
     <p>© 2026 Ascensão Empreendedora</p>
   </footer>
 </main>
-
 <script src="data.js"></script>
 <script src="app.js"></script>
 </body>

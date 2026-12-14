@@ -232,3 +232,50 @@ input:focus, select:focus { outline: 2px solid var(--gold); outline-offset: 1px;
   .grade-2 { grid-template-columns: 1fr; }
   .resumo-rotulo { font-size: 0.64rem; }
 }
+/* v2 */
+.aviso{margin:14px 0 2px;background:rgba(201,162,39,.16);border:1px solid var(--gold);color:#ffe9a8;border-radius:10px;padding:10px 12px;font-size:.88rem}
+.abas{display:flex;gap:8px;overflow-x:auto;padding:14px 0 2px;scrollbar-width:none}
+.aba{font:inherit;font-weight:700;font-size:.9rem;padding:9px 16px;min-height:42px;border-radius:999px;border:1px solid rgba(255,255,255,.4);background:transparent;color:#fff;cursor:pointer;white-space:nowrap}
+.aba.ativa{background:var(--gold);color:var(--navy);border-color:var(--gold)}
+.resumo{grid-template-columns:repeat(2,1fr)}
+@media(min-width:640px){.resumo{grid-template-columns:repeat(4,1fr)}}
+.bloco.destaque{border:2px solid var(--gold)}
+.grade-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+@media(max-width:560px){.grade-3{grid-template-columns:1fr 1fr}}
+.linha-form{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end}
+.linha-form label{margin-bottom:0}
+.acoes-linha{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:6px}
+.btn-secundario{background:#fff;color:var(--navy);border-color:var(--navy)}
+.btn-neutro{background:#eef2f8;color:var(--navy);border-color:var(--borda)}
+.passos{margin:0;padding-left:22px;display:grid;gap:10px}
+.passos li::marker{color:var(--gold);font-weight:800}
+.receita{border:1px solid var(--borda);border-radius:12px;padding:14px;margin-bottom:12px;background:#fff}
+.receita h3{margin:0 0 4px;color:var(--navy);font-size:1.02rem}
+.receita .meta{font-size:.83rem;color:var(--muted)}
+.barra{height:8px;background:#e8edf5;border-radius:99px;overflow:hidden;margin:10px 0 6px}
+.barra i{display:block;height:100%;background:var(--gold)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{font-size:.78rem;font-weight:600;padding:4px 9px;border-radius:999px;background:var(--verde-bg);color:var(--verde)}
+.chip.falta{background:var(--vermelho-bg);color:var(--vermelho)}
+.chip.urgente{background:#ffe08a;color:var(--ambar)}
+.receita details{margin-top:8px}
+.receita summary,.detalhes summary{cursor:pointer;font-weight:700;color:var(--navy);padding:6px 0}
+.dia{border:1px solid var(--borda);border-radius:12px;padding:12px;margin-bottom:10px}
+.dia h3{margin:0 0 8px;color:var(--navy);text-transform:capitalize}
+.refeicao{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #eef2f8;flex-wrap:wrap}
+.refeicao .rotulo{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:800}
+.corredor{margin:16px 0 8px;color:var(--navy);font-size:.95rem}
+.total-compras{background:var(--navy);color:#fff;border-radius:12px;padding:14px;margin:14px 0;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-weight:700}
+.tabela{width:100%;border-collapse:collapse;font-size:.88rem}
+.tabela th{background:var(--navy);color:#fff;text-align:left;padding:9px 10px}
+.tabela td{border-bottom:1px solid var(--borda);padding:9px 10px;vertical-align:top}
+.tabela tr:nth-child(even) td{background:#f8fafc}
+.check-lista{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.check-lista label{display:flex;gap:10px;align-items:flex-start;font-weight:500;margin:0;border:1px solid var(--borda);border-radius:10px;padding:11px 12px;cursor:pointer}
+.check-lista input{width:20px;height:20px;min-height:20px;margin:1px 0 0;accent-color:var(--navy)}
+.check-lista .feito{opacity:.65;text-decoration:line-through}
+.eco-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.eco-card{border-radius:12px;padding:14px;text-align:center}
+.eco-card.salvo{background:var(--verde-bg);color:var(--verde)}
+.eco-card.perda{background:var(--vermelho-bg);color:var(--vermelho)}
+.eco-card b{display:block;font-size:1.35rem}
